@@ -84,7 +84,8 @@ Lumi.say('Привет! ✨');        // сказать что угодно
 | Команда | Что делает |
 |---|---|
 | `Lumi.right()` / `Lumi.wrong()` | Радуется / грустит |
-| `Lumi.word(слово, перевод)` | Сообщить новое слово |
+| `Lumi.word(слово, перевод, тихо)` | Сообщить новое слово (`тихо = true` — без прыжка к нему) |
+| `Lumi.audio` | Звук: `setMuted(true)`, `isMuted()`, `unlock()`, `sfx.jingle()`… |
 | `Lumi.say(текст, секунды)` | Реплика в облачке |
 | `Lumi.act('dance', 3)` | Действие: `dance`, `twirl`, `sit`, `sleep`, `wave`, `cheer`, `sad`, `think`, `sneeze`, `hiccup`, `stretch`, `read`, `sing`… |
 | `Lumi.steal()` / `Lumi.paint()` | Украсть слово / покрасить прямо сейчас |

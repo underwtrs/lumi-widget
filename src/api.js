@@ -1,6 +1,8 @@
 // window.Lumi — внешнее управление виджетом.
 //   Lumi.right() / Lumi.wrong()   — правильный / неправильный ответ: радуется или грустит
 //   Lumi.word('Haus', 'дом')      — новое слово: прыгает к нему, читает и поёт его
+//                                   (третий аргумент true — запомнить слово без прыжка)
+//   Lumi.audio                    — звук: setMuted(bool), isMuted(), unlock(), sfx.<эффект>()
 //   Lumi.say('Привет!')           — сказать что угодно
 //   Lumi.summon() / Lumi.dismiss() — выйти из портала / уйти в портал
 //   Lumi.start({...})             — запустить вручную (при data-autostart="false")
@@ -13,6 +15,7 @@
 
     const Lumi = {
         version: LUMI.version,
+        audio: LUMI.audio,
         start(cfg) {
             if (core) return Lumi;
             if (cfg) LUMI.cfg = LUMI.readConfig(cfg);

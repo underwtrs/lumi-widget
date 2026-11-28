@@ -1216,11 +1216,12 @@ LUMI.startCore = function (CFG) {
         setState('sad', 2);
         sayL('wrong', 1.8);
     }
-    function setWord(w, tr) {
+    // quiet = true — только запомнить слово, без прыжка (например, при смене экрана)
+    function setWord(w, tr, quiet) {
         w = w == null ? '' : String(w).trim();
         const changed = w !== curWord;
         curWord = w; curTr = tr == null ? '' : String(tr).trim();
-        if (changed && w && !busy() && state !== 'jump') onWordChange();
+        if (changed && w && !quiet && !busy() && state !== 'jump') onWordChange();
     }
 
     const STATE_SOUND = { twirl: 'twirl', cheer: 'jingle', sad: 'sad', stretch: 'yawn' };
@@ -2636,7 +2637,7 @@ LUMI.startCore = function (CFG) {
     const control = {
         right: () => reactRight(),
         wrong: () => reactWrong(),
-        word: (w, tr) => setWord(w, tr),
+        word: (w, tr, quiet) => setWord(w, tr, quiet),
         // act('sit') / act('twirl') и т.п. — удобно для отладки из консоли
         act: live((s, t) => { if (!heist && !rag && !paintJob) setState(s, t || 3); }),
         steal: () => { if (!heist && !rag) nextStealAt = T; },    // украсть слово прямо сейчас
