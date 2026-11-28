@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Люми — пиксельный маскот для любого сайта</title>
+    <style>
+        :root { --bg: #0f1222; --card: #1a1f36; --line: #2c3352; --text: #e6eef8; --muted: #94a3b8; --accent: #7fd8ff; --ok: #4ade80; --bad: #fb7185; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { max-width: 860px; margin: 0 auto; padding: 120px 20px 160px; }
+        .hero { background: linear-gradient(135deg, #24204a, #1a2a48); border: 1px solid var(--line); border-radius: 18px; padding: 36px 32px 30px; }
+        h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; }
+        h2 { margin: 0 0 12px; font-size: 22px; }
+        .lead { margin: 0; color: var(--muted); font-size: 18px; }
+        .demo-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; margin-top: 150px; }
+        .word { font-size: 40px; font-weight: 700; letter-spacing: 0.01em; margin: 4px 0 18px; }
+        .answers { display: flex; flex-wrap: wrap; gap: 10px; }
+        button.ans, button.ghost { font: inherit; color: var(--text); background: #232a48; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+        button.ans:hover, button.ghost:hover { border-color: var(--accent); }
+        .score { margin-top: 14px; color: var(--muted); font-size: 14px; }
+        .score b.ok { color: var(--ok); } .score b.bad { color: var(--bad); }
+        .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        section.doc { margin-top: 150px; }
+        pre { background: #0a0d1a; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.5 ui-monospace, Consolas, monospace; color: #cde3ff; }
+        code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+        table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        th { color: var(--muted); font-weight: 600; }
+        td code { color: var(--accent); white-space: nowrap; }
+        p.note { color: var(--muted); font-size: 14.5px; }
+        a { color: var(--accent); }
+    </style>
+</head>
+<body>
+<main>
+    <header class="hero">
+        <h1>Люми 👾</h1>
+        <p class="lead">Пиксельный маскот, который живёт на вашем сайте: гуляет по краям блоков, крадёт слова, красит стены и радуется правильным ответам. Подключается одной строкой.</p>
+    </header>
+
+    <div class="demo-card" id="quiz">
+        <h2>Попробуйте: что значит слово?</h2>
+        <div class="word" id="word">—</div>
+        <div class="answers" id="answers"></div>
+        <div class="score">Верно: <b class="ok" id="ok">0</b> · Ошибок: <b class="bad" id="bad">0</b></div>
+        <div class="tools">
+            <button class="ghost" onclick="Lumi.steal()">Украсть слово</button>
+            <button class="ghost" onclick="Lumi.paint()">Покрасить</button>
+            <button class="ghost" onclick="Lumi.act('dance', 3)">Танец</button>
+            <button class="ghost" onclick="Lumi.say('Привет! ✨')">Сказать «Привет»</button>
+        </div>
+        <p class="note">Её можно погладить кликом, сделать сальто двойным кликом, а ещё схватить мышкой за голову или ножку и бросить.</p>
+    </div>
+
+    <section class="doc">
+        <h2>Как встроить</h2>
+        <p>Вставьте перед <code>&lt;/body&gt;</code>:</p>
+<pre>&lt;script src="https://underwtrs.github.io/lumi-widget/lumi.js" data-lang="ru"&gt;&lt;/script&gt;</pre>
+        <p>По умолчанию Люми гуляет по низу окна. Чтобы она ходила по краям ваших блоков, перечислите их через <code>|</code>:</p>
+<pre>&lt;script src=".../lumi.js"
+        data-platforms="header|.card"
+        data-lang="ru"
+        data-steal="0.5"
+        data-paint="0"&gt;&lt;/script&gt;</pre>
+        <p>Реакции на ответы — атрибутом, без кода, или через JavaScript:</p>
+<pre>&lt;button data-lumi="right"&gt;Верно&lt;/button&gt;
+&lt;button data-lumi="wrong"&gt;Неверно&lt;/button&gt;
+
+Lumi.right();               // радуется
+Lumi.wrong();               // грустит
+Lumi.word('Haus', 'дом');   // новое слово: прыгает к нему, читает и поёт</pre>
+    </section>
+
+    <section class="doc">
+        <h2>Настройки</h2>
+        <table>
+            <tr><th>Атрибут</th><th>По умолчанию</th><th>Что делает</th></tr>
+            <tr><td><code>data-platforms</code></td><td>—</td><td>CSS-селекторы блоков через <code>|</code>, по верху которых она гуляет</td></tr>
+            <tr><td><code>data-floor</code></td><td>true</td><td>Гулять ещё и по низу окна</td></tr>
+            <tr><td><code>data-lang</code></td><td>en</td><td>Язык реплик и меню: en, de, uk, ru</td></tr>
+            <tr><td><code>data-look</code></td><td>—</td><td>Вид по умолчанию, JSON: <code>{"hair":"pink","style":"bob"}</code></td></tr>
+            <tr><td><code>data-steal</code></td><td>1</td><td>Сколько раз в минуту крадёт слово (0 — никогда)</td></tr>
+            <tr><td><code>data-paint</code></td><td>0.2</td><td>Сколько раз в минуту красит экран (0 — никогда)</td></tr>
+            <tr><td><code>data-steal-from</code></td><td>body</td><td>Откуда можно красть слова</td></tr>
+            <tr><td><code>data-steal-ignore</code></td><td>—</td><td>Откуда нельзя (плюс всё с <code>data-lumi-ignore</code>)</td></tr>
+            <tr><td><code>data-sound</code></td><td>true</td><td>Звуки (синтезируются, без файлов)</td></tr>
+            <tr><td><code>data-volume</code></td><td>0.5</td><td>Громкость, 0…1</td></tr>
+            <tr><td><code>data-music</code></td><td>true</td><td>Музыка во время кражи и погони</td></tr>
+            <tr><td><code>data-customize</code></td><td>true</td><td>Кнопка меню внешнего вида</td></tr>
+            <tr><td><code>data-toggle</code></td><td>true</td><td>Кнопка-портал «включить/выключить»</td></tr>
+            <tr><td><code>data-enabled</code></td><td>true</td><td>Включена ли при первом визите</td></tr>
+            <tr><td><code>data-z-index</code></td><td>2147483000</td><td>Слой поверх сайта</td></tr>
+            <tr><td><code>data-autostart</code></td><td>true</td><td><code>false</code> — ждать вызова <code>Lumi.start()</code></td></tr>
+        </table>
+        <p class="note">Все параметры — в <a href="https://github.com/underwtrs/lumi-widget#readme">README</a>.</p>
+    </section>
+</main>
+
+<script>
+    // мини-викторина: сообщает Люми о новом слове и об ответах
+    const WORDS = [
+        ['der Hund', 'собака', ['кошка', 'дом', 'стол']], ['das Haus', 'дом', ['сад', 'окно', 'дерево']],
+        ['die Katze', 'кошка', ['собака', 'птица', 'мышь']], ['der Apfel', 'яблоко', ['груша', 'хлеб', 'сыр']],
+        ['das Buch', 'книга', ['ручка', 'лампа', 'стул']], ['die Sonne', 'солнце', ['луна', 'звезда', 'небо']],
+        ['der Baum', 'дерево', ['цветок', 'трава', 'лист']], ['das Wasser', 'вода', ['молоко', 'сок', 'чай']]
+    ];
+    let cur = -1, ok = 0, bad = 0;
+    const $ = id => document.getElementById(id);
+    function next() {
+        let i; do { i = Math.floor(Math.random() * WORDS.length); } while (i === cur);
+        cur = i;
+        const [de, ru, wrong] = WORDS[i];
+        $('word').textContent = de;
+        const opts = [ru, ...wrong].sort(() => Math.random() - 0.5);
+        $('answers').innerHTML = '';
+        opts.forEach(o => {
+            const b = document.createElement('button');
+            b.className = 'ans'; b.textContent = o;
+            b.onclick = () => {
+                if (o === ru) { ok++; Lumi.right(); setTimeout(next, 900); }
+                else { bad++; Lumi.wrong(); }
+                $('ok').textContent = ok; $('bad').textContent = bad;
+            };
+            $('answers').appendChild(b);
+        });
+        Lumi.word(de, ru);
+    }
+</script>
+<script src="lumi.js" data-platforms=".hero|.demo-card" data-lang="ru"></script>
+<script>next();</script>
+</body>
+</html>

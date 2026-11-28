@@ -1,0 +1,263 @@
+/* Стили виджета Люми. Живут внутри Shadow DOM: стили сайта сюда не попадают, а эти — не вылезают наружу. */
+:host { all: initial; }
+.lumi-layer, .lumi-layer * { box-sizing: border-box; }
+.lumi-layer {
+    /* закреплён по окну и обрезает края: падение на дно не создаёт прокрутку */
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    font-family: system-ui, sans-serif;
+}
+.lumi-layer button { margin: 0; font: inherit; line-height: normal; text-transform: none; letter-spacing: normal; min-width: 0; min-height: 0; }
+.lumi-sprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.lumi-hit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+/* кнопки в правом нижнем углу: звук · внешний вид · портал.
+   Пиксельная рамка: тёмный контур со «ступенчатыми» углами (через box-shadow),
+   светлый блик сверху-слева и тень снизу-справа, как у кнопок в старых играх. */
+.lumi-pxbtn {
+    position: absolute;
+    bottom: 15px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: #2a2547;
+    box-shadow:
+        0 -3px 0 0 #1a1433, 0 3px 0 0 #1a1433, -3px 0 0 0 #1a1433, 3px 0 0 0 #1a1433,
+        inset 3px 3px 0 0 rgba(255, 255, 255, 0.16), inset -3px -3px 0 0 rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0.8;
+    transition: opacity 0.15s;
+}
+.lumi-pxbtn:hover { opacity: 1; background: #352e5c; }
+/* нажатие: «вдавливается» на 3 пикселя, блик и тень меняются местами */
+.lumi-pxbtn:active {
+    transform: translateY(3px);
+    box-shadow:
+        0 -3px 0 0 #1a1433, 0 3px 0 0 #1a1433, -3px 0 0 0 #1a1433, 3px 0 0 0 #1a1433,
+        inset 3px 3px 0 0 rgba(0, 0, 0, 0.35), inset -3px -3px 0 0 rgba(255, 255, 255, 0.1);
+}
+.lumi-icon { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.lumi-mute { right: 111px; }
+.lumi-style-btn { right: 63px; }
+.lumi-portal-btn { right: 15px; background: #2b1745; }
+.lumi-portal-btn:hover { background: #3a1f5c; }
+/* маскот выключен: кнопка портала заметнее и мигает пиксельной подсветкой */
+.lumi-portal-btn:not(.active) { opacity: 1; animation: lumi-portal-blink 1.6s steps(2, end) infinite; }
+@keyframes lumi-portal-blink {
+    0%, 100% { background: #2b1745; }
+    50% { background: #4a2378; }
+}
+
+/* большой пиксельный портал на краю (рисуется на холсте) */
+.lumi-portal {
+    position: absolute;
+    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 0 6px rgba(214, 92, 255, 0.55));
+}
+
+/* меню внешнего вида */
+.lumi-panel {
+    position: absolute;
+    right: 12px;
+    bottom: 68px;
+    width: 270px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(14, 18, 30, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color: #e6eef8;
+    font: 13px/1.3 system-ui, sans-serif;
+    text-align: left;
+    pointer-events: auto;
+    z-index: 7;
+}
+.lumi-panel[hidden] { display: none; }
+.lumi-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.lumi-panel-x {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+.lumi-panel-x:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.lumi-panel-sec { margin-bottom: 10px; }
+.lumi-panel-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+.lumi-panel-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lumi-opt {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e6eef8;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.lumi-opt:hover { background: rgba(255, 255, 255, 0.1); }
+.lumi-opt:active { transform: scale(0.94); }
+.lumi-opt.active { border-color: #60a5fa; background: rgba(96, 165, 250, 0.18); }
+.lumi-opt.swatch {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+.lumi-opt.swatch.active { border-color: #fff; box-shadow: 0 0 0 2px #60a5fa; }
+.lumi-reset { width: 100%; margin-top: 2px; color: #94a3b8; }
+/* «События»: частота кражи и покраски */
+.lumi-rate { margin-bottom: 8px; }
+.lumi-rate-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #e6eef8; margin-bottom: 2px; }
+.lumi-rate-val { color: #93c5fd; white-space: nowrap; }
+.lumi-rate-row { display: flex; align-items: center; gap: 8px; }
+.lumi-rate-row input[type="range"] { flex: 1; min-width: 0; accent-color: #60a5fa; cursor: pointer; }
+.lumi-rate-now { padding: 2px 8px; font-size: 11px; }
+
+/* краска поверх страницы (кликам не мешает) */
+.lumi-paint {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    opacity: 0.93;
+    transition: opacity 0.7s ease;
+}
+/* ведро с краской */
+.lumi-bucket {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+    animation: lumi-prop-in 0.35s cubic-bezier(.3, 1.6, .5, 1);
+    transform-origin: 50% 100%;
+}
+.lumi-bucket.gone { animation: lumi-sponge-poof 0.45s ease-in forwards; }
+@keyframes lumi-prop-in {
+    from { transform: scale(0.2, 1.4); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+.lumi-fx.drop { color: #ff7ab8; font-size: 10px; animation: lumi-dust 0.5s ease-out forwards; }
+/* губка: лежит рядом с ведром, её можно взять и стереть краску */
+.lumi-sponge {
+    position: absolute;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+    animation: lumi-sponge-wiggle 1.4s steps(2, end) infinite;
+    z-index: 2;
+}
+.lumi-sponge.held { cursor: none; animation: none; transform: rotate(-8deg) scale(1.08); }
+.lumi-sponge.gone { animation: lumi-sponge-poof 0.45s ease-in forwards; pointer-events: none; }
+@keyframes lumi-sponge-wiggle {
+    0%, 70%, 100% { transform: rotate(0deg); }
+    80% { transform: rotate(-7deg); }
+    90% { transform: rotate(7deg); }
+}
+@keyframes lumi-sponge-poof {
+    to { opacity: 0; transform: scale(1.6) rotate(20deg); }
+}
+.lumi-fx.soap { color: #d6f1ff; font-size: 14px; text-shadow: 0 0 2px #5aa9d6; }
+/* украденное слово в руках */
+.lumi-loot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    white-space: nowrap;
+    line-height: 1.1;
+    pointer-events: none;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    transition: font-size 0.25s;
+}
+.lumi-bubble {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 220px;
+    padding: 4px 8px;
+    background: #fff4e0;
+    color: #1b1530;
+    border: 2px solid #1b1530;
+    box-shadow: 2px 2px 0 #1b1530;
+    font: 700 12px/1.3 monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.lumi-bubble.show { opacity: 1; }
+.lumi-fx {
+    position: absolute;
+    font: 700 16px monospace;
+    color: #c4b5fd;
+    text-shadow: 1px 1px 0 #1b1530;
+    animation: lumi-float 1.4s ease-out forwards;
+}
+.lumi-fx.heart { color: #ff6b8b; }
+.lumi-fx.star { color: #ffd23f; }
+.lumi-fx.zzz { color: #93c5fd; font-size: 13px; }
+@keyframes lumi-float {
+    from { opacity: 1; transform: translate(0, 0) scale(0.8); }
+    to { opacity: 0; transform: translate(12px, -38px) scale(1.2); }
+}
+.lumi-fx.dust { color: rgba(220, 230, 255, 0.7); font-size: 10px; animation: lumi-dust 0.6s ease-out forwards; }
+.lumi-fx.dust.left { --dx: -14px; }
+.lumi-fx.dust.right { --dx: 14px; }
+.lumi-fx.idea { font-size: 18px; }
+@keyframes lumi-dust {
+    from { opacity: 0.9; transform: translate(0, 0) scale(1); }
+    to { opacity: 0; transform: translate(var(--dx, -10px), -6px) scale(1.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lumi-portal-btn:not(.active) { animation: none; }
+}
